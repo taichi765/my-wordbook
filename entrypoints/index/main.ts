@@ -2,9 +2,10 @@ import "./style.css";
 import { createApp } from "vue";
 import App from "./App.vue";
 import nuxtui from "@nuxt/ui/vue-plugin";
-import { createRouter, createWebHistory, useRouter } from "vue-router";
+import { createRouter, createWebHashHistory } from "vue-router";
 import Words from "./Words.vue";
 import ComingSoon from "./ComingSoon.vue";
+import Quiz from "./Quiz.vue";
 
 const router = createRouter({
   routes: [
@@ -13,8 +14,12 @@ const router = createRouter({
       path: "/coming-soon",
       component: ComingSoon,
     },
+    {
+      path: "/quiz",
+      component: Quiz,
+    },
   ],
-  history: createWebHistory(),
+  history: createWebHashHistory(),
 });
 
 createApp(App).use(nuxtui).use(router).mount("#app");

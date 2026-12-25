@@ -11,6 +11,10 @@ const items = ref<Array<NavigationMenuItem>>([
     label: "Coming soon...",
     to: "/coming-soon",
   },
+  {
+    label: "小テスト",
+    to: "/quiz",
+  },
 ]);
 </script>
 

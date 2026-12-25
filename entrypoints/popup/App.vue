@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 const openWordsPageInNewTab = () => {
-  const url = browser.runtime.getURL("/standalone.html");
+  const url = browser.runtime.getURL("/index.html#/words");
   window.open(url);
 };
 </script>

@@ -26,6 +26,7 @@ const addNewWord = () => {
       headWord: headWord,
       description: description,
       source: originUrls,
+      date: new Date(),
     })
     .then((res) => {
       if (res._tag != "Ok") {
@@ -52,6 +53,7 @@ onMounted(() => {
       headWord: headWord!,
       description: description!,
       source: [],
+      date: new Date(),
     });
   });
   reloadWords();
@@ -75,6 +77,7 @@ onMounted(() => {
     />
     <button @click="addNewWord">追加</button>
   </div>
+  <div></div>
   <ul class="flex flex-wrap">
     <li v-for="w in words" class="list-style-none">
       <UCard :title="w.headWord" :description="w.description" :ui="{ root: 'w-3xs' }"> </UCard>
