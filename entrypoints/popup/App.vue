@@ -1,5 +1,10 @@
 <script lang="ts" setup>
-import HelloWorld from '@/components/HelloWorld.vue';
+import HelloWorld from "@/components/HelloWorld.vue";
+
+const openWordsPageInNewTab = () => {
+  const url = browser.runtime.getURL("/words.html");
+  window.open(url);
+};
 </script>
 
 <template>
@@ -11,6 +16,7 @@ import HelloWorld from '@/components/HelloWorld.vue';
       <img src="@/assets/vue.svg" class="logo vue" alt="Vue logo" />
     </a>
   </div>
+  <button @click="openWordsPageInNewTab">単語リストを開く</button>
   <HelloWorld msg="WXT + Vue" />
 </template>
 

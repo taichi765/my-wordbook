@@ -1,0 +1,6 @@
+[env]
+CHROME_PATH = "/usr/bin/vivaldi"
+
+[tools]
+node = "26"
+oxfmt = "latest"
