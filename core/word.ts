@@ -2,15 +2,20 @@
  * Types related to word items.
  */
 
+/**
+ * Result of {@link WordsStore.addWord}
+ */
+type AddWordResult = { _tag: "Ok" } | { _tag: "AlreadyExists" } | { _tag: "InvalidHeadWord" };
+
 export interface WordsStore {
-  addWord(word: WordEntity): Promise<void>;
+  addWord(word: WordEntity): Promise<AddWordResult>;
   loadWords(): Promise<Array<WordEntity>>;
 }
 
 export interface WordEntity {
   headWord: string;
   description: string;
-  originUrl: Array<string>;
+  source: Array<string>;
 }
 
 export function newLocalWordsStore(): WordsStore {
@@ -19,9 +24,22 @@ export function newLocalWordsStore(): WordsStore {
   });
   return {
     async addWord(word) {
+      if (!validateHeadWord(word.headWord)) {
+        return {
+          _tag: "InvalidHeadWord",
+        };
+      }
+
       const oldWords = await wordsStorage.getValue();
+      if (oldWords.includes(word)) {
+        return {
+          _tag: "AlreadyExists",
+        };
+      }
+
       const newWords = oldWords.concat(word);
       await wordsStorage.setValue(newWords);
+      return { _tag: "Ok" };
     },
     async loadWords() {
       return await wordsStorage.getValue();
