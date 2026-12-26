@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import NewWordModal from "@/components/NewWordModal.vue";
+import { msgReloadWords } from "@/core/message";
 import { newLocalWordsStore, type WordEntity } from "@/core/word";
 import { ref } from "vue";
 
@@ -52,6 +53,13 @@ defineShortcuts({
   ctrl_k: () => {
     searchInput.value?.inputRef?.focus();
   },
+});
+
+browser.runtime.onMessage.addListener((msg) => {
+  if (msg !== msgReloadWords) {
+    return;
+  }
+  reloadWords();
 });
 
 onMounted(() => {

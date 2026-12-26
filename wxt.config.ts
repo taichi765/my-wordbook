@@ -7,6 +7,12 @@ export default defineConfig({
   modules: ["@wxt-dev/module-vue"],
   manifest: {
     permissions: ["storage"],
+    commands: {
+      "new-word": {
+        suggested_key: "Ctrl+D",
+        description: "Add new word to the wordbook",
+      },
+    },
   },
   vite: () => ({
     plugins: [tailwindcss(), nuxtui()],
