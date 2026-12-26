@@ -23,7 +23,3 @@ const router = createRouter({
 });
 
 createApp(App).use(nuxtui).use(router).mount("#app");
-
-/*document.addEventListener("DOMContentLoaded", () => {
-  useRouter().push("/words");
-});*/

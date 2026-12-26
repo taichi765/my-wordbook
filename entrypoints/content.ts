@@ -10,7 +10,6 @@ export default defineContentScript({
       }
       const selection = document.getSelection();
       if (!selection) {
-        console.log("early return");
         return;
       }
       const headWord = selection.toString();

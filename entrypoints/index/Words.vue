@@ -15,7 +15,6 @@ const filteredWords = computed<Array<WordEntity>>(() => {
 
   return allWords.value.filter((w) => {
     if (includeDescriptionInSeaech.value) {
-      console.log(w.headWord.includes(searchWord));
       return w.headWord.includes(searchWord) || w.description.includes(searchWord);
     } else {
       return w.headWord.includes(searchWord);
