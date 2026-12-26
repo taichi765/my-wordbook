@@ -15,7 +15,8 @@ export interface WordsStore {
 export interface WordEntity {
   headWord: string;
   description: string;
-  source: Array<string>;
+  source: string;
+  date: Date;
 }
 
 export function newLocalWordsStore(): WordsStore {

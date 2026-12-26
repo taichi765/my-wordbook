@@ -1,31 +1,42 @@
 <script lang="ts" setup>
+import NewWordModal from "@/components/NewWordModal.vue";
 import { newLocalWordsStore, type WordEntity } from "@/core/word";
 import { ref } from "vue";
 
 const wordsStore = newLocalWordsStore();
 
-const headWordText = ref<string>("");
-const descriptionText = ref<string>("");
-const originUrlText = ref<string>("");
+const allWords = ref<Array<WordEntity>>([]);
+const filteredWords = computed<Array<WordEntity>>(() => {
+  const searchWord = searchInput.value?.inputRef?.value;
+  console.log(searchInput.value);
+  if (searchWord === undefined || searchWord.trim().length === 0) {
+    console.log("return early", searchWord);
+    return allWords.value;
+  }
+  return allWords.value.filter((w) => {
+    if (includeDescriptionInSeaech.value) {
+      return w.headWord.includes(searchWord) || w.description.includes(searchWord);
+    } else {
+      return w.headWord.includes(searchWord);
+    }
+  });
+});
 
-const words = ref<Array<WordEntity>>([]);
+const searchInput = useTemplateRef("search-input");
+const includeDescriptionInSeaech = ref<boolean>(true);
 
 const reloadWords = () => {
   wordsStore.loadWords().then((loadedWords) => {
-    words.value = loadedWords;
+    allWords.value = loadedWords;
   });
 };
 
-const addNewWord = () => {
-  const headWord = headWordText.value;
-  const description = descriptionText.value;
-  const originUrls = originUrlText.value.split("\n");
-
+const addNewWord = (headWord: string, description: string, source: string) => {
   wordsStore
     .addWord({
-      headWord: headWord,
-      description: description,
-      source: originUrls,
+      headWord,
+      description,
+      source,
       date: new Date(),
     })
     .then((res) => {
@@ -36,6 +47,12 @@ const addNewWord = () => {
       reloadWords();
     });
 };
+
+defineShortcuts({
+  ctrl_k: () => {
+    searchInput.value?.inputRef?.focus();
+  },
+});
 
 onMounted(() => {
   const defaultWords = [
@@ -52,7 +69,7 @@ onMounted(() => {
     wordsStore.addWord({
       headWord: headWord!,
       description: description!,
-      source: [],
+      source: "",
       date: new Date(),
     });
   });
@@ -60,27 +77,22 @@ onMounted(() => {
 });
 </script>
 <template>
-  <div>
-    <input v-model="headWordText" type="text" placeholder="見出し語" name="headWord" required />
-    <input
-      v-model="descriptionText"
-      type="text"
-      placeholder="意味・補足"
-      name="description"
-      required
-    />
-    <input
-      v-model="originUrlText"
-      type="url"
-      placeholder="単語を見つけたページ"
-      name="originUrls"
-    />
-    <button @click="addNewWord">追加</button>
-  </div>
-  <div></div>
-  <ul class="flex flex-wrap">
-    <li v-for="w in words" class="list-style-none">
-      <UCard :title="w.headWord" :description="w.description" :ui="{ root: 'w-3xs' }"> </UCard>
-    </li>
-  </ul>
+  <UContainer class="flex justify-between">
+    <UContainer class="flex items-center gap-2">
+      <UInput ref="search-input" name="searchInput" placeholder="単語を検索" icon="i-lucide-search">
+        <template #trailing>
+          <UKbd value="ctrl_k" />
+        </template>
+      </UInput>
+      <USwitch v-model="includeDescriptionInSeaech" label="意味・補足も検索対象にする" />
+    </UContainer>
+    <NewWordModal @submit="addNewWord" />
+  </UContainer>
+  <UContainer class="py-4">
+    <ul class="flex flex-wrap gap-2">
+      <li v-for="w in filteredWords" class="list-style-none">
+        <UCard :title="w.headWord" :description="w.description" :ui="{ root: 'w-3xs' }"> </UCard>
+      </li>
+    </ul>
+  </UContainer>
 </template>

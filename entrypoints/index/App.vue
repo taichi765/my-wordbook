@@ -22,10 +22,10 @@ const items = ref<Array<NavigationMenuItem>>([
 <template>
   <UApp>
     <div class="flex flex-1">
-      <USideBar :ui="{ container: 'h-full', inner: 'bg-elevated/25 divide-transparent' }">
+      <USidebar :ui="{ container: 'h-full', inner: 'bg-elevated/25 divide-transparent' }">
         <UNavigationMenu orientation="vertical" :items="items" rail />
       </USideBar>
-      <UMain>
+      <UMain class="p-10">
         <RouterView />
       </UMain>
     </div>
