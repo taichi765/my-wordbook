@@ -8,14 +8,14 @@ const wordsStore = newLocalWordsStore();
 
 const allWords = ref<Array<WordEntity>>([]);
 const filteredWords = computed<Array<WordEntity>>(() => {
-  const searchWord = searchInput.value?.inputRef?.value;
-  console.log(searchInput.value);
-  if (searchWord === undefined || searchWord.trim().length === 0) {
-    console.log("return early", searchWord);
+  const searchWord = searchInputText.value;
+  if (!searchWord || searchWord.trim().length === 0) {
     return allWords.value;
   }
+
   return allWords.value.filter((w) => {
     if (includeDescriptionInSeaech.value) {
+      console.log(w.headWord.includes(searchWord));
       return w.headWord.includes(searchWord) || w.description.includes(searchWord);
     } else {
       return w.headWord.includes(searchWord);
@@ -23,7 +23,8 @@ const filteredWords = computed<Array<WordEntity>>(() => {
   });
 });
 
-const searchInput = useTemplateRef("search-input");
+const searchInputElem = useTemplateRef("search-input");
+const searchInputText = ref<string>("");
 const includeDescriptionInSeaech = ref<boolean>(true);
 
 const reloadWords = () => {
@@ -32,26 +33,31 @@ const reloadWords = () => {
   });
 };
 
-const addNewWord = (headWord: string, description: string, source: string) => {
-  wordsStore
-    .addWord({
-      headWord,
-      description,
-      source,
-      date: new Date(),
-    })
-    .then((res) => {
-      if (res._tag != "Ok") {
-        console.log("something went wrong while adding word: reason: ", res._tag);
-        return;
-      }
-      reloadWords();
-    });
+const addNewWord = (
+  headWord: string,
+  description: string,
+  source: string,
+  afterSuccess: () => void,
+) => {
+  wordsStore.addWord(headWord, description, source).then((res) => {
+    if (res._tag != "Ok") {
+      console.error("something went wrong while adding word: reason: ", res._tag);
+      return;
+    }
+    afterSuccess();
+    reloadWords();
+  });
+};
+
+const removeWord = (id: number) => {
+  wordsStore.removeWord(id).then(() => {
+    reloadWords();
+  });
 };
 
 defineShortcuts({
   ctrl_k: () => {
-    searchInput.value?.inputRef?.focus();
+    searchInputElem.value?.inputRef?.focus();
   },
 });
 
@@ -63,31 +69,19 @@ browser.runtime.onMessage.addListener((msg) => {
 });
 
 onMounted(() => {
-  const defaultWords = [
-    ["hoge", "ほげ"],
-    ["fuga", "ふが"],
-    ["apple", "りんご"],
-    ["banana", "バナナ"],
-    ["strawberry", "いちご"],
-    ["revenue", "歳入"],
-    ["Christmas", "クリスマス"],
-    ["developer", "開発者"],
-  ];
-  defaultWords.forEach(([headWord, description]) => {
-    wordsStore.addWord({
-      headWord: headWord!,
-      description: description!,
-      source: "",
-      date: new Date(),
-    });
-  });
   reloadWords();
 });
 </script>
 <template>
   <UContainer class="flex justify-between">
     <UContainer class="flex items-center gap-2">
-      <UInput ref="search-input" name="searchInput" placeholder="単語を検索" icon="i-lucide-search">
+      <UInput
+        ref="search-input"
+        v-model="searchInputText"
+        name="searchInput"
+        placeholder="単語を検索"
+        icon="i-lucide-search"
+      >
         <template #trailing>
           <UKbd value="ctrl_k" />
         </template>
@@ -98,8 +92,29 @@ onMounted(() => {
   </UContainer>
   <UContainer class="py-4">
     <ul class="flex flex-wrap gap-2">
-      <li v-for="w in filteredWords" class="list-style-none">
-        <UCard :title="w.headWord" :description="w.description" :ui="{ root: 'w-3xs' }"> </UCard>
+      <li v-for="w in filteredWords" class="">
+        <UCard :description="w.description" :ui="{ root: 'w-3xs' }">
+          <template #title>
+            <div class="flex items-center justify-between">
+              <div class="text-highlighted text-lg font-semibold">{{ w.headWord }}</div>
+              <div class="flex gap-2">
+                <UButton icon="i-lucide-pen" size="sm" variant="outline" />
+                <UButton
+                  icon="i-lucide-trash"
+                  size="sm"
+                  variant="outline"
+                  color="error"
+                  @click="
+                    () => {
+                      removeWord(w.id);
+                    }
+                  "
+                />
+              </div>
+            </div>
+          </template>
+          {{ w.source }}
+        </UCard>
       </li>
     </ul>
   </UContainer>

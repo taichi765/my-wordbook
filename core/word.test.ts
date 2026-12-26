@@ -1,4 +1,4 @@
-import { describe, expect, it, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { validateHeadWord } from "./word";
 
 describe("validateHeadWord", () => {
@@ -24,7 +24,7 @@ describe("validateHeadWord", () => {
       toBe: false,
     },
   ];
-  test.for(cases)("$name", ({ name, given, toBe }) => {
+  test.for(cases)("$name", ({ given, toBe }) => {
     expect(validateHeadWord(given)).toBe(toBe);
   });
 });

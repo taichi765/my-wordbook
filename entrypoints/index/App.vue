@@ -13,6 +13,7 @@ const items = ref<Array<NavigationMenuItem>>([
   },
   {
     label: "小テスト",
+    icon: "i-lucide-book-open-check",
     to: "/quiz",
   },
 ]);

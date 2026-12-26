@@ -8,11 +8,16 @@
 type AddWordResult = { _tag: "Ok" } | { _tag: "AlreadyExists" } | { _tag: "InvalidHeadWord" };
 
 export interface WordsStore {
-  addWord(word: WordEntity): Promise<AddWordResult>;
+  addWord(headWord: string, description: string, sources: string): Promise<AddWordResult>;
   loadWords(): Promise<Array<WordEntity>>;
+  /**
+   * Returns whether or not the word existed and was removed.
+   */
+  removeWord(id: number): Promise<boolean>;
 }
 
 export interface WordEntity {
+  id: number;
   headWord: string;
   description: string;
   source: string;
@@ -21,29 +26,52 @@ export interface WordEntity {
 
 export function newLocalWordsStore(): WordsStore {
   const wordsStorage = storage.defineItem<Array<WordEntity>>("local:words", {
-    fallback: [],
+    init: () => [],
+  });
+  const nextIdStorage = storage.defineItem<number>("local:nextId", {
+    init: () => 0,
   });
   return {
-    async addWord(word) {
-      if (!validateHeadWord(word.headWord)) {
+    async addWord(headWord, description, sources) {
+      if (!validateHeadWord(headWord)) {
         return {
           _tag: "InvalidHeadWord",
         };
       }
 
       const oldWords = await wordsStorage.getValue();
-      if (oldWords.includes(word)) {
-        return {
-          _tag: "AlreadyExists",
-        };
+      if (
+        oldWords.find((w) => {
+          return w.headWord === headWord;
+        })
+      ) {
+        return { _tag: "AlreadyExists" };
       }
 
-      const newWords = oldWords.concat(word);
+      const nextId = await nextIdStorage.getValue();
+      await nextIdStorage.setValue(nextId + 1);
+      const newWords = oldWords.concat({
+        headWord,
+        description,
+        source: sources,
+        date: new Date(),
+        id: nextId,
+      });
       await wordsStorage.setValue(newWords);
       return { _tag: "Ok" };
     },
     async loadWords() {
       return await wordsStorage.getValue();
+    },
+    async removeWord(id) {
+      const oldWords = await wordsStorage.getValue();
+      const idx = oldWords.findIndex((w) => w.id === id);
+      if (idx < 0) {
+        return false;
+      }
+      const newWords = oldWords.toSpliced(idx, 1);
+      await wordsStorage.setValue(newWords);
+      return true;
     },
   };
 }

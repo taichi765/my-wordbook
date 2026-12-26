@@ -15,12 +15,7 @@ export default defineContentScript({
       }
       const headWord = selection.toString();
       newLocalWordsStore()
-        .addWord({
-          headWord,
-          description: "",
-          source: document.URL,
-          date: new Date(),
-        })
+        .addWord(headWord, "", document.URL)
         .then((res) => {
           if (res._tag !== "Ok") {
             console.error("failed to add word", res);
