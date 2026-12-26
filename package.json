@@ -14,7 +14,8 @@
     "compile": "vue-tsc --noEmit",
     "postinstall": "wxt prepare",
     "test": "vitest",
-    "lint": "oxlint"
+    "lint": "oxlint",
+    "fmt": "oxfmt"
   },
   "dependencies": {
     "@iconify-json/lucide": "^1.2.169",
@@ -26,6 +27,7 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "@wxt-dev/module-vue": "^1.0.3",
+    "oxfmt": "^0.84.0",
     "oxlint": "^1.99.0",
     "typescript": "^5.9.3",
     "vite": "^8.1.5",
