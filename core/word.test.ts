@@ -9,6 +9,11 @@ describe("validateHeadWord", () => {
       toBe: true,
     },
     {
+      name: "should return true when a valid word which includes whitespace is given",
+      given: "valid word",
+      toBe: true,
+    },
+    {
       name: "should return false when a japanese word is given",
       given: "GCシー",
       toBe: false,

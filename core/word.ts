@@ -83,7 +83,7 @@ export function validateHeadWord(word: string): boolean {
   if (word.trim().length === 0) {
     return false;
   }
-  if (!/^[a-zA-Z,.]*$/.test(word)) {
+  if (!/^[a-zA-Z,. ]*$/.test(word)) {
     return false;
   }
   return true;
