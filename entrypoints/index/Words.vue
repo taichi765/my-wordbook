@@ -1,10 +1,11 @@
 <script lang="ts" setup>
 import NewWordModal from "@/components/NewWordModal.vue";
+import { wordsStoreKey } from "@/core/injection-keys";
 import { msgReloadWords } from "@/core/message";
-import { newLocalWordsStore, type WordEntity } from "@/core/word";
+import { type WordEntity, type WordsStore } from "@/core/word";
 import { ref } from "vue";
 
-const wordsStore = newLocalWordsStore();
+const wordsStore = inject(wordsStoreKey) as WordsStore;
 
 const allWords = ref<Array<WordEntity>>([]);
 const filteredWords = computed<Array<WordEntity>>(() => {
