@@ -119,9 +119,17 @@ function cancelEdit() {
     <NewWordModal @submit="addNewWord" />
   </UContainer>
   <UContainer class="py-4">
-    <ul class="flex flex-wrap gap-2">
-      <li v-for="w in filteredWords" class="">
-        <UCard v-if="editingState.id != w.id" :ui="{ root: 'w-3xs' }">
+    <ul class="flex flex-wrap gap-2" id="word-container">
+      <li v-for="w in filteredWords">
+        <UCard
+          v-if="editingState.id != w.id"
+          :ui="{
+            root: 'w-3xs h-full flex flex-col',
+            header: 'flex-none',
+            body: 'flex-1',
+            footer: 'flex-none',
+          }"
+        >
           <template #title>
             <div class="flex items-center justify-between">
               <div class="text-highlighted text-lg font-semibold">{{ w.headWord }}</div>
