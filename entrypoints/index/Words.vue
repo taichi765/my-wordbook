@@ -154,7 +154,7 @@ function cancelEdit() {
               </div>
             </div>
           </template>
-          {{ w.description }}
+          <span v-text="w.description" class="whitespace-pre-line" />
           <template #footer>
             {{ w.source }}
           </template>
