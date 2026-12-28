@@ -91,7 +91,6 @@ function submitEdit() {
     return;
   }
   wordsStore.updateWord(editingState).then(() => {
-    console.log("updated word");
     Object.assign(editingState, dummyState);
     reloadWords();
   });
@@ -99,8 +98,6 @@ function submitEdit() {
 
 function cancelEdit() {
   Object.assign(editingState, dummyState);
-  console.log(dummyState);
-  console.log("cancelled edit", editingState);
 }
 </script>
 <template>
