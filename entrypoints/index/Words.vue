@@ -27,33 +27,14 @@ const searchInputElem = useTemplateRef("search-input");
 const searchInputText = ref<string>("");
 const includeDescriptionInSeaech = ref<boolean>(true);
 
-const reloadWords = () => {
-  wordsStore.loadWords().then((loadedWords) => {
-    allWords.value = loadedWords;
-  });
+const dummyState: WordEntity = {
+  id: -1,
+  headWord: "",
+  description: "",
+  source: "",
+  date: new Date(),
 };
-
-const addNewWord = (
-  headWord: string,
-  description: string,
-  source: string,
-  afterSuccess: () => void,
-) => {
-  wordsStore.addWord(headWord, description, source).then((res) => {
-    if (res._tag != "Ok") {
-      console.error("something went wrong while adding word: reason: ", res._tag);
-      return;
-    }
-    afterSuccess();
-    reloadWords();
-  });
-};
-
-const removeWord = (id: number) => {
-  wordsStore.removeWord(id).then(() => {
-    reloadWords();
-  });
-};
+const editingState = reactive<WordEntity>(structuredClone(dummyState));
 
 defineShortcuts({
   ctrl_k: () => {
@@ -71,6 +52,56 @@ browser.runtime.onMessage.addListener((msg) => {
 onMounted(() => {
   reloadWords();
 });
+
+function reloadWords() {
+  wordsStore.loadWords().then((loadedWords) => {
+    allWords.value = loadedWords;
+  });
+}
+
+function addNewWord(
+  headWord: string,
+  description: string,
+  source: string,
+  afterSuccess: () => void,
+) {
+  wordsStore.addWord(headWord, description, source).then((res) => {
+    if (res._tag != "Ok") {
+      console.error("something went wrong while adding word: reason: ", res._tag);
+      return;
+    }
+    afterSuccess();
+    reloadWords();
+  });
+}
+
+function removeWord(id: number) {
+  wordsStore.removeWord(id).then(() => {
+    reloadWords();
+  });
+}
+
+function editWord(w: WordEntity) {
+  Object.assign(editingState, w);
+}
+
+function submitEdit() {
+  if (editingState.id < 0) {
+    console.warn("submitEdit() is called but editing word's id was dummy one");
+    return;
+  }
+  wordsStore.updateWord(editingState).then(() => {
+    console.log("updated word");
+    Object.assign(editingState, dummyState);
+    reloadWords();
+  });
+}
+
+function cancelEdit() {
+  Object.assign(editingState, dummyState);
+  console.log(dummyState);
+  console.log("cancelled edit", editingState);
+}
 </script>
 <template>
   <UContainer class="flex justify-between">
@@ -93,27 +124,68 @@ onMounted(() => {
   <UContainer class="py-4">
     <ul class="flex flex-wrap gap-2">
       <li v-for="w in filteredWords" class="">
-        <UCard :description="w.description" :ui="{ root: 'w-3xs' }">
+        <UCard v-if="editingState.id != w.id" :ui="{ root: 'w-3xs' }">
           <template #title>
             <div class="flex items-center justify-between">
               <div class="text-highlighted text-lg font-semibold">{{ w.headWord }}</div>
               <div class="flex gap-2">
-                <UButton icon="i-lucide-pen" size="sm" variant="outline" />
-                <UButton
-                  icon="i-lucide-trash"
-                  size="sm"
-                  variant="outline"
-                  color="error"
-                  @click="
-                    () => {
-                      removeWord(w.id);
-                    }
-                  "
-                />
+                <UTooltip text="削除する">
+                  <UButton
+                    icon="i-lucide-trash"
+                    size="sm"
+                    variant="outline"
+                    color="error"
+                    @click="
+                      () => {
+                        removeWord(w.id);
+                      }
+                    "
+                  />
+                </UTooltip>
+                <UTooltip text="編集する">
+                  <UButton
+                    icon="i-lucide-pen"
+                    size="sm"
+                    variant="outline"
+                    @click="
+                      () => {
+                        editWord(w);
+                      }
+                    "
+                  />
+                </UTooltip>
               </div>
             </div>
           </template>
-          {{ w.source }}
+          {{ w.description }}
+          <template #footer>
+            {{ w.source }}
+          </template>
+        </UCard>
+        <UCard v-else :ui="{ root: 'w-3xs' }">
+          <template #title>
+            <div class="flex items-center justify-between">
+              <UInput v-model="editingState.headWord" />
+              <div class="flex gap-2">
+                <UTooltip text="変更をキャンセル">
+                  <UButton
+                    icon="i-lucide-circle-x"
+                    size="sm"
+                    variant="outline"
+                    color="error"
+                    @click="cancelEdit"
+                  />
+                </UTooltip>
+                <UTooltip text="変更を確定">
+                  <UButton icon="i-lucide-check" size="sm" variant="outline" @click="submitEdit" />
+                </UTooltip>
+              </div>
+            </div>
+          </template>
+          <UTextarea v-model="editingState.description" />
+          <template #footer>
+            <UTextarea v-model="editingState.source" />
+          </template>
         </UCard>
       </li>
     </ul>

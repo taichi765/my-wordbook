@@ -14,6 +14,10 @@ export interface WordsStore {
    * Returns whether or not the word existed and was removed.
    */
   removeWord(id: number): Promise<boolean>;
+  /**
+   * Returns whether or not the word existed and was updated.
+   */
+  updateWord(word: WordEntity): Promise<boolean>;
 }
 
 export interface WordEntity {
@@ -70,6 +74,17 @@ export function newLocalWordsStore(): WordsStore {
         return false;
       }
       const newWords = oldWords.toSpliced(idx, 1);
+      await wordsStorage.setValue(newWords);
+      return true;
+    },
+    async updateWord(word) {
+      const oldWords = await wordsStorage.getValue();
+      const idx = oldWords.findIndex((w) => w.id === word.id);
+      if (idx < 0) {
+        return false;
+      }
+      const newWords = structuredClone(oldWords);
+      newWords[idx] = word;
       await wordsStorage.setValue(newWords);
       return true;
     },
