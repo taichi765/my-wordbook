@@ -26,6 +26,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "@vue/test-utils": "^2.6.0",
     "@wxt-dev/module-vue": "^1.0.3",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.99.0",
