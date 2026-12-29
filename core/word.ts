@@ -94,12 +94,9 @@ export function newLocalWordsStore(): WordsStore {
 /**
  * Returns whether the given word is valid or not.
  */
-export function validateHeadWord(word: string): boolean {
+export function validateHeadWord(word: string): string | undefined {
   if (word.trim().length === 0) {
-    return false;
+    return "見出し語を入力してください";
   }
-  if (!/^[a-zA-Z,. ]*$/.test(word)) {
-    return false;
-  }
-  return true;
+  return undefined;
 }

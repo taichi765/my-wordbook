@@ -6,27 +6,27 @@ describe("validateHeadWord", () => {
     {
       name: "should return true when a valid word is given",
       given: "valid",
-      toBe: true,
+      toBe: undefined,
     },
     {
       name: "should return true when a valid word which includes whitespace is given",
       given: "valid word",
-      toBe: true,
+      toBe: undefined,
     },
     {
-      name: "should return false when a japanese word is given",
+      name: "should return true when a japanese word is given",
       given: "GCシー",
-      toBe: false,
+      toBe: undefined,
     },
     {
       name: "should return false when an empty word is given",
       given: "  ",
-      toBe: false,
+      toBe: "見出し語を入力してください",
     },
     {
       name: "should return false when an zenkaku space is given",
       given: "　",
-      toBe: false,
+      toBe: "見出し語を入力してください",
     },
   ];
   test.for(cases)("$name", ({ given, toBe }) => {
